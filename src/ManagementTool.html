@@ -133,6 +133,16 @@
           <div class="form-hint">クリックしてメンバーを選択・解除</div>
           <div id="projMembersTagArea" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--border-color);border-radius:6px;min-height:36px;background:var(--bg-input);"></div>
         </div>
+        <div class="form-group">
+          <label>📂 SharePoint リンク</label>
+          <div class="form-hint">SharePoint上のドキュメントやフォルダのURLを登録できます</div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <input type="text" id="projLinkName" placeholder="表示名" style="width:120px;">
+            <input type="text" id="projLinkUrl" placeholder="https://xxx.sharepoint.com/..." style="flex:1;">
+            <button type="button" class="btn btn-secondary" onclick="ProjectView.addLink()">追加</button>
+          </div>
+          <div id="projLinkList"></div>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="document.getElementById('projectModal').classList.remove('open')">キャンセル</button>
@@ -237,6 +247,16 @@
         <div class="form-group">
           <label>メモ</label>
           <textarea id="taskMemo" rows="3" placeholder="タスクの詳細..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>📂 SharePoint リンク</label>
+          <div class="form-hint">SharePoint上のドキュメントやフォルダのURLを登録できます</div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <input type="text" id="taskLinkName" placeholder="表示名" style="width:120px;">
+            <input type="text" id="taskLinkUrl" placeholder="https://xxx.sharepoint.com/..." style="flex:1;">
+            <button type="button" class="btn btn-secondary" onclick="TaskView.addLink()">追加</button>
+          </div>
+          <div id="taskLinkList"></div>
         </div>
       </div>
       <div class="modal-footer">

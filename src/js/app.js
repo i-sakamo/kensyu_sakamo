@@ -1068,6 +1068,17 @@
       }
     }
 
+    // SharePoint リンク
+    if (task.links && task.links.length > 0) {
+      html += '<div class="task-side-panel-section">📂 SharePoint リンク</div>';
+      for (var li = 0; li < task.links.length; li++) {
+        var link = task.links[li];
+        html += '<div style="font-size:0.86rem;margin-bottom:6px;">';
+        html += '<a href="' + esc(link.url) + '" target="_blank" rel="noopener" style="color:var(--text-link);">📄 ' + esc(link.name || link.url) + '</a>';
+        html += '</div>';
+      }
+    }
+
     body.innerHTML = html;
     panel.classList.add('open');
 

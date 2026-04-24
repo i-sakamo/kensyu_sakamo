@@ -355,9 +355,12 @@
 
     // メンバー選択をリセット
     _selectedMembers = [];
+    // リンクをリセット
+    _editingLinks = [];
 
     modal.classList.add('open');
     renderMemberTagSelector();
+    renderLinkList('proj');
   }
 
   // ============================================================
@@ -392,9 +395,12 @@
 
     // メンバー選択を既存データから復元
     _selectedMembers = Array.isArray(project.members) ? project.members.slice() : [];
+    // リンクを既存データから復元
+    _editingLinks = Array.isArray(project.links) ? JSON.parse(JSON.stringify(project.links)) : [];
 
     modal.classList.add('open');
     renderMemberTagSelector();
+    renderLinkList('proj');
   }
 
   // ============================================================
@@ -451,7 +457,8 @@
       startDate: startDate,
       endDate: endDate,
       status: status,
-      members: members
+      members: members,
+      links: _editingLinks.slice()
     };
 
     if (_editingProjectId) {
@@ -647,6 +654,124 @@
   }
 
   // ============================================================
+  // SharePoint リンク管理
+  // ============================================================
+
+  /** @type {Array} 編集中のリンク一覧 */
+  var _editingLinks = [];
+
+  /**
+   * URLパスからファイル名/フォルダ名を推測する
+   * @param {string} url - SharePoint URL
+   * @returns {string} 推測した名前
+   */
+  function guessNameFromUrl(url) {
+    try {
+      var path = decodeURIComponent(url.split('?')[0].split('#')[0]);
+      var segments = path.split('/').filter(function(s) { return s.length > 0; });
+      var last = segments.length > 0 ? segments[segments.length - 1] : '';
+      return last || url;
+    } catch (e) {
+      return url;
+    }
+  }
+
+  /**
+   * リンク一覧を描画する（インライン編集対応）
+   * @param {string} prefix - 'proj' または 'task'
+   */
+  function renderLinkList(prefix) {
+    var container = document.getElementById(prefix + 'LinkList');
+    if (!container) return;
+
+    if (_editingLinks.length === 0) {
+      container.innerHTML = '<div style="font-size:var(--font-size-xs);color:var(--text-muted);padding:4px 0;">リンクなし</div>';
+      return;
+    }
+
+    var esc = Utils.escapeHtml;
+    var html = '';
+    for (var i = 0; i < _editingLinks.length; i++) {
+      var link = _editingLinks[i];
+      html += '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border-color-light);font-size:var(--font-size-sm);">';
+      html += '<span style="flex-shrink:0;">📄</span>';
+      html += '<div style="flex:1;min-width:0;">';
+      // 表示名（インライン編集可能）
+      html += '<input type="text" value="' + esc(link.name) + '" onchange="ProjectView.updateLinkName(' + i + ',this.value)" style="width:100%;padding:2px 6px;border:1px solid var(--border-color-light);border-radius:3px;font-size:var(--font-size-sm);background:var(--bg-input);color:var(--text-primary);margin-bottom:2px;">';
+      // URL（インライン編集可能）
+      html += '<input type="text" value="' + esc(link.url) + '" onchange="ProjectView.updateLinkUrl(' + i + ',this.value)" style="width:100%;padding:2px 6px;border:1px solid var(--border-color-light);border-radius:3px;font-size:var(--font-size-xs);background:var(--bg-input);color:var(--text-muted);">';
+      html += '</div>';
+      html += '<a href="' + esc(link.url) + '" target="_blank" rel="noopener" class="btn btn-ghost" style="padding:2px 6px;font-size:0.8rem;color:var(--text-link);" title="開く">🔗</a>';
+      html += '<button type="button" class="btn btn-ghost" onclick="ProjectView.removeLink(' + i + ')" style="padding:2px 6px;font-size:0.8rem;color:var(--text-muted);" title="削除">✕</button>';
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  /**
+   * プロジェクトモーダルにリンクを追加する。
+   * URLからファイル名/フォルダ名を自動推測して表示名に設定する。
+   */
+  function addProjLink() {
+    var nameInput = document.getElementById('projLinkName');
+    var urlInput = document.getElementById('projLinkUrl');
+    if (!urlInput) return;
+
+    var url = urlInput.value.trim();
+    var name = nameInput ? nameInput.value.trim() : '';
+
+    if (!url) {
+      App.toast('URLを入力してください', 'error');
+      return;
+    }
+    if (url.indexOf('https://') !== 0) {
+      App.toast('https:// で始まるURLを入力してください', 'error');
+      return;
+    }
+
+    // 表示名が未入力ならURLからファイル名を推測
+    if (!name) {
+      name = guessNameFromUrl(url);
+    }
+
+    _editingLinks.push({ name: name, url: url });
+    if (nameInput) nameInput.value = '';
+    urlInput.value = '';
+    renderLinkList('proj');
+  }
+
+  /**
+   * リンクの表示名を更新する
+   * @param {number} index - リンクのインデックス
+   * @param {string} newName - 新しい表示名
+   */
+  function updateLinkName(index, newName) {
+    if (_editingLinks[index]) {
+      _editingLinks[index].name = newName.trim() || _editingLinks[index].url;
+    }
+  }
+
+  /**
+   * リンクのURLを更新する
+   * @param {number} index - リンクのインデックス
+   * @param {string} newUrl - 新しいURL
+   */
+  function updateLinkUrl(index, newUrl) {
+    if (_editingLinks[index]) {
+      _editingLinks[index].url = newUrl.trim();
+    }
+  }
+
+  /**
+   * リンクを削除する
+   * @param {number} index - 削除するリンクのインデックス
+   */
+  function removeLink(index) {
+    _editingLinks.splice(index, 1);
+    renderLinkList('proj');
+  }
+
+  // ============================================================
   // 公開 API
   // ============================================================
 
@@ -671,7 +796,15 @@
     /** グローバルメンバーを削除する */
     deleteGlobalMember: deleteGlobalMember,
     /** メンバー選択をトグルする */
-    toggleMemberSelection: toggleMemberSelection
+    toggleMemberSelection: toggleMemberSelection,
+    /** プロジェクトモーダルにリンクを追加する */
+    addLink: addProjLink,
+    /** リンクを削除する */
+    removeLink: removeLink,
+    /** リンクの表示名を更新する */
+    updateLinkName: updateLinkName,
+    /** リンクのURLを更新する */
+    updateLinkUrl: updateLinkUrl
   };
 
   window.ProjectView = ProjectView;

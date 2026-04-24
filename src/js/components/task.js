@@ -447,7 +447,11 @@
     fillMemberSelects();
     fillDependencySelect(null, []);
 
+    // リンクをリセット
+    _taskEditingLinks = [];
+
     modal.classList.add('open');
+    renderTaskLinkList();
   }
 
   /**
@@ -494,7 +498,11 @@
     fillMemberSelects();
     fillDependencySelect(taskId, Array.isArray(task.dependencies) ? task.dependencies : []);
 
+    // リンクを既存データから復元
+    _taskEditingLinks = Array.isArray(task.links) ? JSON.parse(JSON.stringify(task.links)) : [];
+
     modal.classList.add('open');
+    renderTaskLinkList();
   }
 
   /**
@@ -624,7 +632,8 @@
       progress: parseInt(getFieldValue('taskProgress'), 10) || 0,
       color: getFieldValue('taskColor') || '#3498db',
       memo: getFieldValue('taskMemo'),
-      dependencies: dependencies
+      dependencies: dependencies,
+      links: _taskEditingLinks.slice()
     };
 
     if (_editingTaskId) {
@@ -969,6 +978,115 @@
   }
 
   // ============================================================
+  // SharePoint リンク管理（タスク用）
+  // ============================================================
+
+  /** @type {Array} タスク編集中のリンク一覧 */
+  var _taskEditingLinks = [];
+
+  /**
+   * URLパスからファイル名/フォルダ名を推測する
+   * @param {string} url - SharePoint URL
+   * @returns {string} 推測した名前
+   */
+  function guessNameFromUrl(url) {
+    try {
+      var path = decodeURIComponent(url.split('?')[0].split('#')[0]);
+      var segments = path.split('/').filter(function(s) { return s.length > 0; });
+      var last = segments.length > 0 ? segments[segments.length - 1] : '';
+      return last || url;
+    } catch (e) {
+      return url;
+    }
+  }
+
+  /**
+   * タスクモーダルのリンク一覧を描画する（インライン編集対応）
+   */
+  function renderTaskLinkList() {
+    var container = document.getElementById('taskLinkList');
+    if (!container) return;
+
+    if (_taskEditingLinks.length === 0) {
+      container.innerHTML = '<div style="font-size:var(--font-size-xs);color:var(--text-muted);padding:4px 0;">リンクなし</div>';
+      return;
+    }
+
+    var esc = Utils.escapeHtml;
+    var html = '';
+    for (var i = 0; i < _taskEditingLinks.length; i++) {
+      var link = _taskEditingLinks[i];
+      html += '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border-color-light);font-size:var(--font-size-sm);">';
+      html += '<span style="flex-shrink:0;">📄</span>';
+      html += '<div style="flex:1;min-width:0;">';
+      html += '<input type="text" value="' + esc(link.name) + '" onchange="TaskView.updateLinkName(' + i + ',this.value)" style="width:100%;padding:2px 6px;border:1px solid var(--border-color-light);border-radius:3px;font-size:var(--font-size-sm);background:var(--bg-input);color:var(--text-primary);margin-bottom:2px;">';
+      html += '<input type="text" value="' + esc(link.url) + '" onchange="TaskView.updateLinkUrl(' + i + ',this.value)" style="width:100%;padding:2px 6px;border:1px solid var(--border-color-light);border-radius:3px;font-size:var(--font-size-xs);background:var(--bg-input);color:var(--text-muted);">';
+      html += '</div>';
+      html += '<a href="' + esc(link.url) + '" target="_blank" rel="noopener" class="btn btn-ghost" style="padding:2px 6px;font-size:0.8rem;color:var(--text-link);" title="開く">🔗</a>';
+      html += '<button type="button" class="btn btn-ghost" onclick="TaskView.removeLink(' + i + ')" style="padding:2px 6px;font-size:0.8rem;color:var(--text-muted);" title="削除">✕</button>';
+      html += '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  /**
+   * タスクモーダルにリンクを追加する。
+   * URLからファイル名/フォルダ名を自動推測して表示名に設定する。
+   */
+  function addTaskLink() {
+    var nameInput = document.getElementById('taskLinkName');
+    var urlInput = document.getElementById('taskLinkUrl');
+    if (!urlInput) return;
+
+    var url = urlInput.value.trim();
+    var name = nameInput ? nameInput.value.trim() : '';
+
+    if (!url) {
+      App.toast('URLを入力してください', 'error');
+      return;
+    }
+    if (url.indexOf('https://') !== 0) {
+      App.toast('https:// で始まるURLを入力してください', 'error');
+      return;
+    }
+
+    if (!name) {
+      name = guessNameFromUrl(url);
+    }
+
+    _taskEditingLinks.push({ name: name, url: url });
+    if (nameInput) nameInput.value = '';
+    urlInput.value = '';
+    renderTaskLinkList();
+  }
+
+  /**
+   * タスクリンクの表示名を更新する
+   */
+  function updateTaskLinkName(index, newName) {
+    if (_taskEditingLinks[index]) {
+      _taskEditingLinks[index].name = newName.trim() || _taskEditingLinks[index].url;
+    }
+  }
+
+  /**
+   * タスクリンクのURLを更新する
+   */
+  function updateTaskLinkUrl(index, newUrl) {
+    if (_taskEditingLinks[index]) {
+      _taskEditingLinks[index].url = newUrl.trim();
+    }
+  }
+
+  /**
+   * タスクモーダルからリンクを削除する
+   */
+  function removeTaskLink(index) {
+    _taskEditingLinks.splice(index, 1);
+    renderTaskLinkList();
+  }
+
+  // ============================================================
   // 公開 API
   // ============================================================
 
@@ -1010,7 +1128,17 @@
     /** 担当者・レビュアーセレクトを生成する */
     fillMemberSelects: fillMemberSelects,
     /** 依存タスクセレクトを生成する */
-    fillDependencySelect: fillDependencySelect
+    fillDependencySelect: fillDependencySelect,
+
+    // SharePoint リンク
+    /** タスクモーダルにリンクを追加する */
+    addLink: addTaskLink,
+    /** タスクモーダルからリンクを削除する */
+    removeLink: removeTaskLink,
+    /** タスクリンクの表示名を更新する */
+    updateLinkName: updateTaskLinkName,
+    /** タスクリンクのURLを更新する */
+    updateLinkUrl: updateTaskLinkUrl
   };
 
   window.TaskView = TaskView;
