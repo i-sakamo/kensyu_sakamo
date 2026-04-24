@@ -1,0 +1,308 @@
+/* ==========================================================================
+   dashboard.css - ダッシュボードビュー用スタイル
+   プロジェクト横断の概要表示コンポーネント
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   プロジェクトカードグリッド
+   -------------------------------------------------------------------------- */
+.db-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   セクション共通
+   -------------------------------------------------------------------------- */
+.db-section {
+  margin-bottom: 24px;
+}
+
+.db-section-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   プロジェクトカード
+   -------------------------------------------------------------------------- */
+.db-project-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+  cursor: pointer;
+  border-left: 4px solid var(--color-primary);
+  transition: box-shadow var(--transition-duration) var(--transition-easing);
+}
+
+.db-project-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.db-project-card.status-planning {
+  border-left-color: var(--status-not-started);
+}
+
+.db-project-card.status-active {
+  border-left-color: var(--color-primary);
+}
+
+.db-project-card.status-completed {
+  border-left-color: var(--color-success);
+}
+
+.db-project-card.status-on-hold {
+  border-left-color: var(--color-warning);
+}
+
+.db-project-name {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-base);
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.db-project-meta {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   進捗バー
+   -------------------------------------------------------------------------- */
+.db-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.db-progress-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-input-disabled);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.db-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--transition-duration) var(--transition-easing);
+}
+
+.db-progress-text {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   テーブル（担当タスク一覧）
+   -------------------------------------------------------------------------- */
+.db-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.db-table th,
+.db-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color-light);
+  font-size: var(--font-size-sm);
+}
+
+.db-table th {
+  background: var(--bg-table-header);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.db-table tr:nth-child(even) td {
+  background: var(--bg-table-stripe);
+}
+
+.db-table tbody tr {
+  cursor: pointer;
+  transition: background var(--transition-duration) var(--transition-easing);
+}
+
+.db-table tbody tr:hover td {
+  background: var(--bg-hover);
+}
+
+/* --------------------------------------------------------------------------
+   アラートカード（期限切れ・期限間近）
+   -------------------------------------------------------------------------- */
+.db-alert-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  border-left: 4px solid var(--border-color);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.db-alert-card.overdue {
+  border-left-color: var(--color-danger);
+  background: var(--color-danger-light);
+}
+
+.db-alert-card.due-soon {
+  border-left-color: var(--color-warning);
+  background: var(--color-warning-light);
+}
+
+.db-alert-badge {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.db-alert-badge.overdue {
+  background: var(--color-danger);
+  color: var(--text-on-primary);
+}
+
+.db-alert-badge.due-soon {
+  background: var(--color-warning);
+  color: var(--text-on-primary);
+}
+
+/* --------------------------------------------------------------------------
+   プロジェクト横断タイムライン
+   -------------------------------------------------------------------------- */
+.db-timeline {
+  position: relative;
+  padding: 20px 0;
+}
+
+.db-timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  height: 28px;
+}
+
+.db-timeline-label {
+  width: 120px;
+  font-size: var(--font-size-sm);
+  text-align: right;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.db-timeline-bar-area {
+  flex: 1;
+  position: relative;
+  height: 20px;
+  background: var(--bg-input-disabled);
+  border-radius: var(--radius-sm);
+}
+
+.db-timeline-bar {
+  position: absolute;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  opacity: 0.8;
+}
+
+.db-timeline-milestone {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.db-timeline-today {
+  position: absolute;
+  width: 2px;
+  height: 100%;
+  background: var(--color-danger);
+  top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   チームメンバーの負荷状況
+   -------------------------------------------------------------------------- */
+.db-workload {
+  max-width: 600px;
+}
+
+.db-workload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.db-workload-name {
+  width: 80px;
+  font-size: var(--font-size-sm);
+  text-align: right;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.db-workload-bar-area {
+  flex: 1;
+  height: 24px;
+  background: var(--bg-input-disabled);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  position: relative;
+}
+
+.db-workload-bar {
+  height: 100%;
+  border-radius: var(--radius-sm);
+  transition: width var(--transition-duration) var(--transition-easing);
+}
+
+.db-workload-bar.level-low {
+  background: var(--color-success);
+}
+
+.db-workload-bar.level-mid {
+  background: var(--color-warning);
+}
+
+.db-workload-bar.level-high {
+  background: var(--color-danger);
+}
+
+.db-workload-value {
+  font-size: var(--font-size-xs);
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-primary);
+}
+
+.db-workload-warning {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  margin-left: 8px;
+}

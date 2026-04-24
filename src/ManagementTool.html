@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManagementTool - プロジェクト管理</title>
+  <!-- CSS ファイル（読み込み順） -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/gantt.css">
+  <link rel="stylesheet" href="css/calendar.css">
+  <link rel="stylesheet" href="css/workflow.css">
+  <!-- 外部ライブラリ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ========== サイドバー ========== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>📋 ManagementTool</h1>
+        <button class="sidebar-toggle" id="sidebarToggle" title="サイドバーを折りたたむ">◀</button>
+      </div>
+
+      <!-- ナビゲーション -->
+      <nav class="sidebar-nav" id="sidebarNav">
+        <!-- JS で動的に描画 -->
+      </nav>
+
+      <!-- サイドバーフッター -->
+      <div class="sidebar-footer">
+        <button id="darkModeToggle" class="btn btn-ghost sidebar-footer-btn">
+          🌙 <span class="sidebar-btn-text">ダークモード</span>
+        </button>
+        <button id="openSettingsModal" class="btn btn-ghost sidebar-footer-btn sidebar-footer-btn-settings">
+          ⚙️ <span class="sidebar-btn-text">設定</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========== メインコンテンツ ========== -->
+    <div class="main-content">
+
+      <!-- メインヘッダー -->
+      <div class="main-header">
+        <h2 class="main-header-title" id="mainHeaderTitle">ダッシュボード</h2>
+        <div class="main-header-actions" id="mainHeaderActions"></div>
+      </div>
+
+      <!-- メインボディ -->
+      <div class="main-body" id="mainBody">
+
+        <!-- 各ビューのコンテナ（JSで中身を描画） -->
+
+        <!-- ダッシュボード -->
+        <div id="view-dashboard" class="view-container active"></div>
+
+        <!-- プロジェクト管理 -->
+        <div id="view-project" class="view-container"></div>
+
+        <!-- ガントチャート -->
+        <div id="view-gantt" class="view-container"></div>
+
+        <!-- カレンダー -->
+        <div id="view-calendar" class="view-container"></div>
+
+        <!-- マイカレンダー -->
+        <div id="view-mycalendar" class="view-container"></div>
+
+        <!-- ワークフロー -->
+        <div id="view-workflow" class="view-container"></div>
+
+        <!-- メモ -->
+        <div id="view-memo" class="view-container"></div>
+
+        <!-- 変更履歴 -->
+        <div id="view-changelog" class="view-container"></div>
+
+        <!-- エクスポート / インポート -->
+        <div id="view-export" class="view-container"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== モーダル群 ========== -->
+
+  <!-- プロジェクト作成/編集モーダル -->
+  <div class="modal-overlay" id="projectModal" onclick="if(e=event,e.target===this)this.classList.remove('open')">
+    <div class="modal modal-project">
+      <div class="modal-header">
+        <h3 id="projectModalTitle">プロジェクト作成</h3>
+        <button class="btn btn-ghost modal-close-btn" onclick="document.getElementById('projectModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>プロジェクト名 <span class="form-required">*</span></label>
+          <input type="text" id="projName" placeholder="例：社内システム改修" maxlength="100">
+          <div class="form-error" id="errorProjName">プロジェクト名を入力してください。</div>
+        </div>
+        <div class="form-group">
+          <label>説明</label>
+          <textarea id="projDescription" rows="3" placeholder="プロジェクトの概要..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>開始日 <span class="form-required">*</span></label>
+            <input type="date" id="projStart">
+            <div class="form-error" id="errorProjStart">開始日を入力してください。</div>
+          </div>
+          <div class="form-group">
+            <label>終了日 <span class="form-required">*</span></label>
+            <input type="date" id="projEnd">
+            <div class="form-error" id="errorProjEnd">終了日を入力してください。</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ステータス</label>
+          <select id="projStatus">
+            <option value="planning">計画中</option>
+            <option value="active">進行中</option>
+            <option value="completed">完了</option>
+            <option value="on-hold">保留</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>メンバー</label>
+          <div class="form-hint">クリックしてメンバーを選択・解除</div>
+          <div id="projMembersTagArea" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--border-color);border-radius:6px;min-height:36px;background:var(--bg-input);"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('projectModal').classList.remove('open')">キャンセル</button>
+        <button class="btn btn-primary" id="projectSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- プロジェクト削除確認モーダル -->
+  <div class="modal-overlay" id="deleteProjectModal" onclick="if(e=event,e.target===this)this.classList.remove('open')">
+    <div class="modal modal-delete-project">
+      <div class="modal-header">
+        <h3>プロジェクト削除</h3>
+        <button class="btn btn-ghost modal-close-btn" onclick="document.getElementById('deleteProjectModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>このプロジェクトとすべての関連データ（タスク・メモ等）を削除しますか？</p>
+        <p class="text-danger text-bold">この操作は取り消せません。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('deleteProjectModal').classList.remove('open')">キャンセル</button>
+        <button class="btn btn-danger" id="confirmDeleteProjectBtn">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- タスク作成/編集モーダル -->
+  <div class="modal-overlay" id="taskModal" onclick="if(e=event,e.target===this)this.classList.remove('open')">
+    <div class="modal modal-task">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">タスク追加</h3>
+        <button class="btn btn-ghost modal-close-btn" onclick="document.getElementById('taskModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>タスク名 <span class="form-required">*</span></label>
+          <input type="text" id="taskName" placeholder="例：ログイン機能実装" maxlength="100">
+          <div class="form-error" id="errorTaskName">タスク名を入力してください。</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>親タスク</label>
+            <select id="taskParent"><option value="">（なし - ルートタスク）</option></select>
+          </div>
+          <div class="form-group">
+            <label>優先度</label>
+            <select id="taskPriority">
+              <option value="high">高</option>
+              <option value="medium" selected>中</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="taskIsMilestone" onchange="TaskView.onMilestoneChange()"> マイルストーン</label>
+        </div>
+        <!-- 通常タスクの日付フィールド -->
+        <div id="taskDateFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label>開始日</label>
+              <input type="date" id="taskStart">
+            </div>
+            <div class="form-group">
+              <label>終了日</label>
+              <input type="date" id="taskEnd">
+            </div>
+          </div>
+        </div>
+        <!-- マイルストーン日付フィールド（初期非表示） -->
+        <div id="taskMilestoneDateField" class="hidden">
+          <div class="form-group">
+            <label>マイルストーン日付</label>
+            <input type="date" id="taskMilestoneDate">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>担当者</label>
+            <select id="taskAssignee"><option value="">未設定</option></select>
+          </div>
+          <div class="form-group">
+            <label>レビュアー</label>
+            <select id="taskReviewer"><option value="">未設定</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>進捗率: <span id="taskProgressLabel">0</span>%</label>
+            <input type="range" id="taskProgress" min="0" max="100" value="0" oninput="document.getElementById('taskProgressLabel').textContent=this.value">
+          </div>
+          <div class="form-group">
+            <label>バー色</label>
+            <input type="color" id="taskColor" value="#3498db">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>依存タスク（先行タスク）</label>
+          <div class="form-hint">Ctrl+クリックで複数選択</div>
+          <select id="taskDependencies" multiple size="4"></select>
+        </div>
+        <div class="form-group">
+          <label>メモ</label>
+          <textarea id="taskMemo" rows="3" placeholder="タスクの詳細..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('taskModal').classList.remove('open')">キャンセル</button>
+        <button class="btn btn-primary" id="taskSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div class="modal-overlay" id="settingsModal" onclick="if(e=event,e.target===this)this.classList.remove('open')">
+    <div class="modal modal-settings">
+      <div class="modal-header">
+        <h3>設定</h3>
+        <button class="btn btn-ghost modal-close-btn" onclick="document.getElementById('settingsModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>ユーザー名</label>
+          <div class="form-hint">ダッシュボードの「自分の担当タスク」で使用されます</div>
+          <input type="text" id="settingsUserName" placeholder="例：田中">
+        </div>
+        <div class="form-group">
+          <label>テーマ</label>
+          <select id="settingsTheme">
+            <option value="light">ライト</option>
+            <option value="dark">ダーク</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('settingsModal').classList.remove('open')">キャンセル</button>
+        <button class="btn btn-primary" id="settingsSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- キーボードショートカットヘルプモーダル -->
+  <div class="modal-overlay" id="shortcutHelpModal" onclick="if(e=event,e.target===this)this.classList.remove('open')">
+    <div class="modal modal-shortcut-help">
+      <div class="modal-header">
+        <h3>キーボードショートカット</h3>
+        <button class="btn btn-ghost modal-close-btn" onclick="document.getElementById('shortcutHelpModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcut-list">
+          <!-- app.js によって動的に生成 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ガントチャート列設定モーダル -->
+  <div class="modal-overlay" id="colModal" onclick="if(e=event,e.target===this)this.classList.remove('open')">
+    <div class="modal modal-col-settings">
+      <div class="modal-header">
+        <h3>WBS 列の表示設定</h3>
+        <button class="btn btn-ghost modal-close-btn" onclick="document.getElementById('colModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body" id="colModalBody">
+        <!-- gantt.js によって動的に生成 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('colModal').classList.remove('open')">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- インポートプレビューモーダル -->
+  <div class="modal-overlay" id="importPreviewModal" onclick="if(e=event,e.target===this)this.classList.remove('open')">
+    <div class="modal modal-import-preview">
+      <div class="modal-header">
+        <h3>インポートプレビュー</h3>
+        <button class="btn btn-ghost modal-close-btn" onclick="document.getElementById('importPreviewModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body" id="importPreviewBody">
+        <!-- exporter.js によって動的に生成 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('importPreviewModal').classList.remove('open')">キャンセル</button>
+        <button class="btn btn-primary" id="executeImportBtn">選択した項目をインポート</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- タスク詳細サイドパネル -->
+  <div class="task-side-panel" id="taskSidePanel">
+    <div class="task-side-panel-header">
+      <h3 id="taskSidePanelTitle">タスク詳細</h3>
+      <button class="task-side-panel-close" onclick="App.closeTaskSidePanel()">✕</button>
+    </div>
+    <div class="task-side-panel-body" id="taskSidePanelBody"></div>
+    <div class="task-side-panel-footer">
+      <button class="btn btn-primary" id="taskSidePanelEditBtn">✏️ 編集</button>
+      <button class="btn btn-danger" id="taskSidePanelDeleteBtn">🗑️ 削除</button>
+    </div>
+  </div>
+
+  <!-- コマンドパレット -->
+  <div class="cmd-palette-overlay" id="cmdPalette" onclick="if(event.target===this)App.closeCommandPalette()">
+    <div class="cmd-palette">
+      <div class="cmd-palette-input-wrap">
+        <span class="cmd-palette-icon">🔍</span>
+        <input type="text" class="cmd-palette-input" id="cmdPaletteInput" placeholder="タスク・プロジェクト・メモを検索、またはコマンドを入力..." autocomplete="off">
+      </div>
+      <div class="cmd-palette-results" id="cmdPaletteResults"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知コンテナ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ========== JavaScript ========== -->
+  <!-- 基盤 -->
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/router.js"></script>
+  <!-- コンポーネント -->
+  <script src="js/components/project.js"></script>
+  <script src="js/components/task.js"></script>
+  <script src="js/components/workflow.js"></script>
+  <script src="js/components/gantt.js"></script>
+  <script src="js/components/dashboard.js"></script>
+  <script src="js/components/calendar.js"></script>
+  <script src="js/components/memo.js"></script>
+  <script src="js/components/changelog.js"></script>
+  <script src="js/components/exporter.js"></script>
+  <!-- エントリポイント -->
+  <script src="js/app.js"></script>
+  <!-- アプリケーション初期化 -->
+  <script>
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() { App.init(); });
+    } else {
+      App.init();
+    }
+  </script>
+</body>
+</html>

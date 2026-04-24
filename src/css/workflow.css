@@ -1,0 +1,276 @@
+/* ============================================
+   workflow.css - ワークフロービュー
+   ============================================ */
+
+/* --- フィルターバー --- */
+.wf-filter-bar {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  align-items: center;
+  padding: var(--spacing-md, 16px);
+  border-bottom: 1px solid var(--border-color, #dcdde1);
+  background-color: var(--bg-card, #ffffff);
+  flex-wrap: wrap;
+}
+
+/* --- フィルターボタン --- */
+.wf-filter-btn {
+  padding: 6px 14px;
+  font-size: var(--font-size-sm, 0.875rem);
+  border: 1px solid var(--border-color, #dcdde1);
+  background-color: var(--bg-card, #ffffff);
+  color: var(--text-secondary, #576574);
+  cursor: pointer;
+  border-radius: var(--radius-md, 8px);
+  transition: background-color var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out),
+              color var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out),
+              border-color var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out);
+  white-space: nowrap;
+}
+
+.wf-filter-btn:hover {
+  background-color: var(--bg-hover, #f0f3f8);
+  color: var(--text-primary, #2c3e50);
+}
+
+.wf-filter-btn.active {
+  background-color: var(--color-primary, #3498db);
+  color: var(--text-on-primary, #ffffff);
+  border-color: var(--color-primary, #3498db);
+}
+
+/* --- フィルター担当者セレクト --- */
+.wf-filter-assignee {
+  padding: 6px 12px;
+  font-size: var(--font-size-sm, 0.875rem);
+  border: 1px solid var(--border-color, #dcdde1);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--bg-input, #ffffff);
+  color: var(--text-primary, #2c3e50);
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.wf-filter-assignee:focus {
+  outline: none;
+  border-color: var(--border-color-focus, #3498db);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+/* --- タスクリスト --- */
+.wf-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: var(--spacing-md, 16px);
+}
+
+/* --- タスクカード --- */
+.wf-task-card {
+  background-color: var(--bg-card, #ffffff);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.08));
+  padding: var(--spacing-md, 16px);
+  border-left: 4px solid var(--border-color, #dcdde1);
+  transition: box-shadow var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out);
+}
+
+.wf-task-card:hover {
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.1));
+}
+
+/* --- ステータス別ボーダー色 --- */
+.wf-status-not-started {
+  border-left-color: var(--status-not-started, #95a5a6);
+}
+
+.wf-status-in-progress {
+  border-left-color: var(--status-in-progress, #3498db);
+}
+
+.wf-status-done {
+  border-left-color: var(--status-done, #f39c12);
+}
+
+.wf-status-review-requested {
+  border-left-color: var(--status-review-requested, #9b59b6);
+}
+
+.wf-status-rejected {
+  border-left-color: var(--status-rejected, #e74c3c);
+}
+
+.wf-status-completed {
+  border-left-color: var(--status-completed, #27ae60);
+}
+
+/* --- タスクヘッダー --- */
+.wf-task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm, 8px);
+}
+
+.wf-task-name {
+  font-weight: var(--font-weight-bold, 700);
+  font-size: var(--font-size-base, 1rem);
+  color: var(--text-primary, #2c3e50);
+}
+
+/* --- タスクメタ情報 --- */
+.wf-task-meta {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #576574);
+  align-items: center;
+}
+
+/* --- ステップインジケーター --- */
+.wf-step-indicator {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  margin: 12px 0;
+}
+
+.wf-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.wf-step-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color, #dcdde1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--text-secondary, #576574);
+  background-color: var(--bg-card, #ffffff);
+  flex-shrink: 0;
+  transition: background-color var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out),
+              border-color var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out),
+              color var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out);
+}
+
+.wf-step-circle.active {
+  background-color: var(--color-primary, #3498db);
+  border-color: var(--color-primary, #3498db);
+  color: #fff;
+}
+
+.wf-step-circle.completed {
+  background-color: var(--color-success, #27ae60);
+  border-color: var(--color-success, #27ae60);
+  color: #fff;
+}
+
+.wf-step-label {
+  font-size: var(--font-size-xs, 0.75rem);
+  margin-top: 4px;
+  color: var(--text-secondary, #576574);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.wf-step-line {
+  flex: 1;
+  height: 2px;
+  background-color: var(--border-color, #dcdde1);
+  align-self: center;
+  margin-top: 0;
+  min-width: 20px;
+  /* ステップサークルの中心に合わせるため上方向にオフセット */
+  transform: translateY(-6px);
+}
+
+/* --- アクションボタンエリア --- */
+.wf-actions {
+  display: flex;
+  gap: var(--spacing-sm, 8px);
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* --- レビューセクション --- */
+.wf-review-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-color, #dcdde1);
+}
+
+.wf-review-header {
+  font-weight: var(--font-weight-bold, 700);
+  font-size: var(--font-size-sm, 0.875rem);
+  margin-bottom: var(--spacing-sm, 8px);
+  color: var(--text-primary, #2c3e50);
+}
+
+.wf-review-comment {
+  width: 100%;
+  padding: var(--spacing-sm, 8px);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-family: inherit;
+  border: 1px solid var(--border-color, #dcdde1);
+  border-radius: var(--radius-md, 8px);
+  background-color: var(--bg-input, #ffffff);
+  color: var(--text-primary, #2c3e50);
+  resize: vertical;
+  min-height: 60px;
+  margin-top: var(--spacing-sm, 8px);
+  transition: border-color var(--transition-duration, 0.2s) var(--transition-easing, ease-in-out);
+}
+
+.wf-review-comment:focus {
+  outline: none;
+  border-color: var(--border-color-focus, #3498db);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.wf-review-comment-display {
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--text-secondary, #576574);
+  margin-top: var(--spacing-xs, 4px);
+  padding: var(--spacing-sm, 8px);
+  background-color: var(--bg-hover, #f0f3f8);
+  border-radius: var(--radius-sm, 4px);
+  white-space: pre-wrap;
+}
+
+/* --- 空状態 --- */
+.wf-empty {
+  text-align: center;
+  color: var(--text-muted, #95a5a6);
+  padding: 40px var(--spacing-md, 16px);
+  font-size: var(--font-size-base, 1rem);
+}
+
+/* --- レビュー依頼中バッジ（紫） --- */
+.wf-badge-review-request {
+  background-color: var(--status-review-requested-bg, #f4ecf7);
+  color: var(--status-review-requested, #9b59b6);
+}
+
+/* --- 優先度バッジ --- */
+.wf-priority-high {
+  background-color: var(--priority-high-bg, #fdedec);
+  color: var(--priority-high, #e74c3c);
+}
+
+.wf-priority-medium {
+  background-color: var(--priority-medium-bg, #fef9e7);
+  color: var(--priority-medium, #f39c12);
+}
+
+.wf-priority-low {
+  background-color: var(--priority-low-bg, #eafaf1);
+  color: var(--priority-low, #27ae60);
+}
